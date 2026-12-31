@@ -10,10 +10,10 @@ function diaryView(){
  return `<div class="filters"><select id="pick"><option value="">+ Nueva emoción: elige una obra</option>${[...works].sort((a,b)=>a.title.localeCompare(b.title)).map(w=>`<option value="${esc(w.id)}">${esc(w.title)}</option>`).join('')}</select><select id="fe"><option value="">Todas las emociones</option>${options(Object.keys(EMO),fe)}</select></div><p><small>${totals}</small></p>`+
  (list.map(({w,e})=>`<article class="entry"><strong>${icon(e.main)} ${esc(w.title)}</strong><br><small>${esc(e.date)}${e.moment?' · '+esc(e.moment):''} · ${esc(e.main)}, intensidad ${esc(e.intensity)}/5</small><p>${e.emotions.map(m=>icon(m)+' '+esc(m)).join(', ')}</p>${e.scene?`<p><b>Escena:</b> ${esc(e.scene)}</p>`:''}${e.comment?`<p>${esc(e.comment)}</p>`:''}<button data-entry="${esc(e.id)}" data-work="${esc(w.id)}">Editar</button></article>`).join('')||'<p>Todavía no hay registros aquí.</p>')
 }
-function feel(workId,entryId){
+function feel(workId,entryId,moment=''){
  const w=works.find(x=>x.id===workId),old=(w.emotions||[]).find(x=>x.id===entryId)
  const d=new Date(),today=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)
- const e=old||{id:crypto.randomUUID(),date:today,emotions:[],main:'',intensity:3,moment:'',scene:'',comment:''}
+ const e=old||{id:crypto.randomUUID(),date:today,emotions:[],main:'',intensity:3,moment,scene:'',comment:''}
  $('#fab').hidden=true
  $('main').innerHTML=`<h1>¿Cómo te hizo sentir?</h1><p>${esc(w.title)}</p><form id="feel">${Object.entries(EMO).map(([g,[i,l]])=>`<fieldset><legend>${i} ${g}</legend>${l.map(m=>`<label class="chip"><input type="checkbox" name="m" value="${m}" ${e.emotions.includes(m)?'checked':''}> ${m}</label>`).join('')}</fieldset>`).join('')}
  <label>Emoción predominante<select name="main"><option value="">La primera marcada</option>${options(Object.values(EMO).flatMap(x=>x[1]),e.main)}</select></label>
