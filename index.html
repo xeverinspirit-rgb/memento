@@ -18,24 +18,25 @@ main{padding:1rem 1rem 9rem;max-width:1100px;margin:auto}small{color:var(--muted
 form,.filters{display:grid;gap:.7rem;margin-bottom:1rem}label{display:flex;flex-direction:column;gap:.3rem}
 @media(min-width:800px){nav{top:0;right:auto;width:200px;flex-direction:column}nav button{flex:none}main{margin-left:200px}#fab{bottom:2rem}}
 </style></head><body><nav></nav><main></main><button id="fab" class="primary">+ Registrar</button>
+<script src="sync.js"></script>
 <script>
 const TYPES=['Película','Serie','Anime','Documental','Libro','Manga','Novela','Cómic'],STATES=['Pendiente','En progreso','Terminado','Pausado','Abandonado'],TABS=['Inicio','Biblioteca','Buscar','Diario','Perfil']
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let db,works=[],pending=0,tab='Inicio',q='',ft='',fs='',sort='date'
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
 async function open(){const r=indexedDB.open('memento',1);r.onupgradeneeded=()=>{r.result.createObjectStore('works',{keyPath:'id'});r.result.createObjectStore('outbox',{keyPath:'workId'})};db=await req(r)}
-const save=w=>new Promise((ok,no)=>{const t=db.transaction(['works','outbox'],'readwrite');t.objectStore('works').put(w);t.objectStore('outbox').put({workId:w.id,queuedAt:w.updatedAt});t.oncomplete=ok;t.onabort=()=>no(t.error)})
+const save=w=>new Promise((ok,no)=>{const t=db.transaction(['works','outbox'],'readwrite');t.objectStore('works').put(w);t.objectStore('outbox').put({workId:w.id,queuedAt:w.updatedAt});t.oncomplete=()=>{ok();setTimeout(sync,300)};t.onabort=()=>no(t.error)})
 async function load(){const t=db.transaction(['works','outbox']);[works,pending]=await Promise.all([req(t.objectStore('works').getAll()),req(t.objectStore('outbox').count())]);works=works.filter(w=>!w.deletedAt);render()}
 const card=w=>`<button class="card" data-id="${esc(w.id)}"><div class="cover">${String(w.cover).startsWith('data:image/')?`<img src="${esc(w.cover)}" alt="">`:esc(w.title)}</div><strong>${w.favorite?'♥ ':''}${esc(w.title)}</strong><small>${esc(w.type)}, ${esc(w.status)}${w.rating!=null?`, ${esc(w.rating)}/10`:''}</small></button>`
 const options=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')
 function grid(){const l=works.filter(w=>(!ft||w.type===ft)&&(!fs||(fs==='fav'?w.favorite:w.status===fs))&&[w.title,w.originalTitle,w.creator,w.genre,w.year,w.tags].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort==='title'?a.title.localeCompare(b.title):sort==='rating'?(b.rating??-1)-(a.rating??-1):b.createdAt.localeCompare(a.createdAt));$('#list').innerHTML=l.map(card).join('')||'<p>No hay obras aquí.</p>'}
 function render(){
 $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');$('#fab').hidden=false
-const head=`<small>${navigator.onLine?'Online':'Offline'}. ${pending} pendientes (nube aún sin configurar).</small><h1>${tab==='Inicio'?'Tus historias':tab}</h1>`
+const head=`<small id="st">${statusText()}</small><h1>${tab==='Inicio'?'Tus historias':tab}</h1>`
 let h=''
 if(tab==='Inicio'){const r=works.filter(w=>w.rating!=null);h=`<p>${works.length} obras, ${works.filter(w=>w.status==='Terminado').length} terminadas, ${works.filter(w=>w.status==='En progreso').length} en progreso, ${works.filter(w=>w.status==='Pendiente').length} pendientes.${r.length?` Promedio: ${(r.reduce((s,w)=>s+w.rating,0)/r.length).toFixed(1)}.`:''}</p><div class="grid">${[...works].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,6).map(card).join('')}</div>`}
 else if(tab==='Biblioteca')h=`<div class="filters"><input id="q" placeholder="Título, autor, género, año" value="${esc(q)}"><select id="ft"><option value="">Todos los tipos</option>${options(TYPES,ft)}</select><select id="fs"><option value="">Todos los estados</option><option value="fav" ${fs==='fav'?'selected':''}>Favoritos</option>${options(STATES,fs)}</select><select id="sort">${[['date','Más recientes'],['title','Por título'],['rating','Por calificación']].map(([v,n])=>`<option value="${v}" ${v===sort?'selected':''}>${n}</option>`).join('')}</select></div><div class="grid" id="list"></div>`
-else if(tab==='Perfil')h=`<p>Tus datos se guardan solo en este dispositivo.</p><p><button id="theme">Cambiar tema</button> <button id="export">Exportar copia</button></p><label>Importar copia<input type="file" id="import" accept=".json"></label>`
+else if(tab==='Perfil')h=`${account()}<p><button id="theme">Cambiar tema</button> <button id="export">Exportar copia</button></p><label>Importar copia<input type="file" id="import" accept=".json"></label>`
 else h='<p>Esta sección todavía no está construida.</p>'
 $('main').innerHTML=head+h;if(tab==='Biblioteca')grid()}
 function edit(old){
@@ -55,5 +56,5 @@ document.oninput=e=>{const{id,value}=e.target;if(id==='q')q=value;else if(id==='
 document.onchange=async e=>{if(e.target.id!=='import')return;try{const data=JSON.parse(await e.target.files[0].text());if(!data.every(w=>w.id&&w.title&&w.updatedAt&&w.createdAt&&TYPES.includes(w.type)))throw 0;for(const w of data){const o=await req(db.transaction('works').objectStore('works').get(w.id));if(!o||w.updatedAt>o.updatedAt)await save(w)}await load();alert('Copia importada.')}catch{alert('El archivo no es válido.')}}
 addEventListener('online',()=>{if(!$('form'))render()});addEventListener('offline',()=>{if(!$('form'))render()})
 document.documentElement.dataset.theme=localStorage.theme||'dark'
-open().then(load);navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
+open().then(load).then(sync);navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
 </script></body></html>
