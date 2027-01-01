@@ -67,6 +67,6 @@ else if(b.id==='export'){const all=await req(db.transaction('works').objectStore
 document.oninput=e=>{const{id,value}=e.target;if(id==='q')q=value;else if(id==='ft')ft=value;else if(id==='fs')fs=value;else if(id==='sort')sort=value;else return;grid()}
 document.onchange=async e=>{if(e.target.id!=='import')return;try{const data=JSON.parse(await e.target.files[0].text());if(!data.every(w=>w.id&&w.title&&w.updatedAt&&w.createdAt&&TYPES.includes(w.type)))throw 0;for(const w of data){const o=await req(db.transaction('works').objectStore('works').get(w.id));if(!o||w.updatedAt>o.updatedAt)await save(w)}await load();alert('Copia importada.')}catch{alert('El archivo no es válido.')}}
 addEventListener('online',()=>{if(!$('form'))render()});addEventListener('offline',()=>{if(!$('form'))render()})
-document.documentElement.dataset.theme=localStorage.theme||'dark'
+document.documentElement.dataset.theme=localStorage.theme||'light'
 open().then(load).then(sync);navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
-</script></body></html>
+</script><script src="room.js"></script></body></html>

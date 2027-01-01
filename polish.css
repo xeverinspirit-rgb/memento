@@ -23,3 +23,22 @@ nav button::before{content:'';width:22px;height:22px;background:currentColor;-we
 @keyframes entrar{from{opacity:0;transform:translateY(8px)}}
 main>*{animation:entrar .3s ease-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root[data-theme=light]{--bg:#f6eee9;--panel:#fffaf6;--text:#3f3440;--muted:#6f6170;--accent:#805ca8;--line:#e6d3cb;--wood:#d3ab82;--wood2:#b98d64;--wall:#f3e9e4}
+:root:not([data-theme=light]){--bg:#221d2b;--panel:#2e2738;--text:#f7eef2;--muted:#c3b4c6;--accent:#d3bdf0;--line:#493e55;--wood:#8d6a4e;--wood2:#6d5039;--wall:#352d40}
+.primary,[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.rooms{grid-column:1/-1;display:flex;gap:.4rem;margin-bottom:.8rem}.rooms button{flex:1;padding:.5rem .2rem}
+.room{background:var(--wall);border-radius:20px;padding:1rem .7rem;border-top:4px solid #cdb9e6;box-shadow:inset 0 16px 24px -12px #c9a6f0}
+.tag{margin:0 0 .4rem;color:var(--muted);font-size:.85rem}
+.tv{background:#17141c;border:6px solid #17141c;border-radius:10px;max-width:520px;margin:auto;box-shadow:0 10px 24px #0004}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;border:0;border-radius:4px;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px}
+.slide img{height:165px;max-width:100%;object-fit:contain;border-radius:6px}.slide small{color:inherit;opacity:.8}
+.console{height:18px;max-width:560px;margin:14px auto;background:var(--wood);border-bottom:5px solid var(--wood2);border-radius:5px}
+.table{max-width:420px;margin:0 auto 1.4rem;background:var(--wood);border-radius:40px;border-bottom:10px solid var(--wood2);padding:.6rem}
+.book{color:#33283a;min-height:190px}.book img{height:140px;transform:rotate(-4deg);box-shadow:6px 8px 0 #f6e9e4}
+.case{background:var(--wood2);border:8px solid var(--wood);border-radius:12px;padding:.3rem}
+.case section small{color:#fff;font-weight:600}
+.shelf{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;min-height:150px;padding:0 .4rem;border-bottom:10px solid var(--wood);margin-bottom:.4rem}
+.spine{flex:0 0 34px;background:var(--c);border:0;border-radius:4px 4px 1px 1px;padding:6px 0;overflow:hidden;box-shadow:inset -4px 0 6px #0003,inset 3px 0 2px #fff6}
+.spine span{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;display:inline-block;font-size:.75rem;font-weight:600}
+.vase{width:34px;height:48px;margin-left:14px;background:#ecc2ca;border-radius:40% 40% 45% 45%}.vase.two{width:44px;height:30px;background:#b9d9cc;border-radius:6px 6px 22px 22px}
