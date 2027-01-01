@@ -5,7 +5,7 @@ function statusText(){
  const s=!navigator.onLine?'Offline':!session()?'Online, sin iniciar sesión':syncing?'Sincronizando':syncError?'Error: '+syncError:pending?'Online':'Sincronizado'
  return esc(`${s}. ${pending} pendientes.`)
 }
-function account(){
+let account=function(){
  return session()?`<p>Sesión: ${esc(session().email)}</p><p><button id="syncnow">Sincronizar ahora</button> <button id="logout">Cerrar sesión</button></p>`
  :'<p>Inicia sesión para sincronizar.</p><div class="filters"><input id="email" type="email" placeholder="Correo"><input id="pass" type="password" placeholder="Contraseña"><button id="login">Iniciar sesión</button></div>'
 }
@@ -69,3 +69,16 @@ document.addEventListener('click',async e=>{const id=e.target.id
 addEventListener('online',()=>sync())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 setInterval(sync,60000)
+const baseAccount=account
+account=()=>baseAccount()+(session()?'<details><summary>Cambiar contraseña</summary><div class="filters"><input id="np" type="password" autocomplete="new-password" placeholder="Nueva contraseña (mínimo 8)"><input id="np2" type="password" autocomplete="new-password" placeholder="Repite la contraseña"><button id="changepass">Guardar contraseña</button></div></details>':'')
+document.addEventListener('click',async e=>{
+ if(e.target.id!=='changepass')return
+ const password=$('#np').value
+ if(password.length<8||password!==$('#np2').value)return alert('Deben coincidir y tener al menos 8 caracteres.')
+ try{
+  if(session().exp<Date.now()/1000+60)await auth('refresh_token',{refresh_token:session().refresh})
+  const r=await fetch(URL_SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+session().token,'Content-Type':'application/json'},body:JSON.stringify({password})})
+  if(!r.ok)throw Error((await r.json()).msg||'error '+r.status)
+  $('#np').value=$('#np2').value='';alert('Contraseña actualizada.')
+ }catch(x){alert('No se pudo cambiar: '+x.message)}
+})
