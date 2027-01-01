@@ -28,6 +28,7 @@ details{background:var(--panel);border-radius:12px;padding:.8rem}
 <script src="search.js"></script>
 <script src="stats.js"></script>
 <script src="ai.js"></script>
+<script src="filters.js"></script>
 <script>
 const TYPES=['Película','Serie','Anime','Documental','Libro','Manga','Novela','Cómic'],STATES=['Pendiente','En progreso','Terminado','Pausado','Abandonado'],TABS=['Inicio','Biblioteca','Buscar','Diario','Perfil']
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -38,14 +39,14 @@ const save=w=>new Promise((ok,no)=>{const t=db.transaction(['works','outbox'],'r
 async function load(){const t=db.transaction(['works','outbox']);[works,pending]=await Promise.all([req(t.objectStore('works').getAll()),req(t.objectStore('outbox').count())]);works=works.filter(w=>!w.deletedAt);render()}
 const card=w=>`<button class="card" data-id="${esc(w.id)}"><div class="cover">${String(w.cover).startsWith('data:image/')?`<img src="${esc(w.cover)}" alt="">`:esc(w.title)}</div><strong>${w.favorite?'♥ ':''}${esc(w.title)}</strong><small>${esc(w.type)}, ${esc(w.status)}${w.rating!=null?`, ${esc(w.rating)}/10`:''}</small></button>`
 const options=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')
-function grid(){const l=works.filter(w=>(!ft||w.type===ft)&&(!fs||(fs==='fav'?w.favorite:w.status===fs))&&[w.title,w.originalTitle,w.creator,w.genre,w.year,w.tags].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort==='title'?a.title.localeCompare(b.title):sort==='rating'?(b.rating??-1)-(a.rating??-1):b.createdAt.localeCompare(a.createdAt));$('#list').innerHTML=l.map(card).join('')||'<p>No hay obras aquí.</p>'}
+function grid(){const l=works.filter(w=>extra(w)&&(!ft||w.type===ft)&&(!fs||(fs==='fav'?w.favorite:w.status===fs))&&[w.title,w.originalTitle,w.creator,w.genre,w.year,w.tags].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort==='progress'?progress(b)-progress(a):sort==='title'?a.title.localeCompare(b.title):sort==='rating'?(b.rating??-1)-(a.rating??-1):b.createdAt.localeCompare(a.createdAt));$('#list').innerHTML=l.map(card).join('')||'<p>No hay obras aquí.</p>'}
 function render(){
 $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');$('#fab').hidden=false
 const head=`<small id="st">${statusText()}</small><h1>${tab==='Inicio'?'Tus historias':tab}</h1>`
 let h=''
 if(tab==='Inicio')h=statsView()
-else if(tab==='Biblioteca')h=`<div class="filters"><input id="q" placeholder="Título, autor, género, año" value="${esc(q)}"><select id="ft"><option value="">Todos los tipos</option>${options(TYPES,ft)}</select><select id="fs"><option value="">Todos los estados</option><option value="fav" ${fs==='fav'?'selected':''}>Favoritos</option>${options(STATES,fs)}</select><select id="sort">${[['date','Más recientes'],['title','Por título'],['rating','Por calificación']].map(([v,n])=>`<option value="${v}" ${v===sort?'selected':''}>${n}</option>`).join('')}</select></div><div class="grid" id="list"></div>`
-else if(tab==='Perfil')h=`${account()}<p><button id="theme">Cambiar tema</button> <button id="export">Exportar copia</button></p><label>Importar copia<input type="file" id="import" accept=".json"></label>`
+else if(tab==='Biblioteca')h=`<div class="filters"><input id="q" placeholder="Título, autor, género, año" value="${esc(q)}"><select id="ft"><option value="">Todos los tipos</option>${options(TYPES,ft)}</select><select id="fs"><option value="">Todos los estados</option><option value="fav" ${fs==='fav'?'selected':''}>Favoritos</option>${options(STATES,fs)}</select><select id="sort">${[['date','Más recientes'],['title','Por título'],['rating','Por calificación'],['progress','Por progreso']].map(([v,n])=>`<option value="${v}" ${v===sort?'selected':''}>${n}</option>`).join('')}</select></div>${filtersHTML()}<div class="grid" id="list"></div>`
+else if(tab==='Perfil')h=`${account()}<p><button id="theme">Cambiar tema</button> <button id="export">Exportar copia</button> <button id="csv">Exportar CSV</button></p><label>Importar copia<input type="file" id="import" accept=".json"></label>`
 else if(tab==='Diario')h=diaryView()
 else if(tab==='Buscar')h=aiView()+searchView()
 else h='<p>Esta sección todavía no está construida.</p>'
