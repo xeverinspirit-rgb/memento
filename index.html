@@ -20,11 +20,13 @@ form,.filters{display:grid;gap:.7rem;margin-bottom:1rem}label{display:flex;flex-
 fieldset{border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:.8rem}.chip{flex-direction:row;align-items:center}.entry{background:var(--panel);border-radius:12px;padding:1rem;margin-bottom:.8rem;overflow-wrap:anywhere}
 details{background:var(--panel);border-radius:12px;padding:.8rem}
 .result{display:flex;gap:1rem}.result img{width:80px;height:120px;object-fit:cover;border-radius:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}.tiles b{font-size:1.4rem;color:var(--accent)}.bar{padding:.3rem .6rem;margin-bottom:.2rem}.bar summary span{display:inline-block;width:35%;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bar i{display:inline-block;height:.7rem;background:var(--accent);border-radius:4px}
 </style></head><body><nav></nav><main></main><button id="fab" class="primary">+ Registrar</button>
 <script src="sync.js"></script>
 <script src="diary.js"></script>
 <script src="track.js"></script>
 <script src="search.js"></script>
+<script src="stats.js"></script>
 <script>
 const TYPES=['Película','Serie','Anime','Documental','Libro','Manga','Novela','Cómic'],STATES=['Pendiente','En progreso','Terminado','Pausado','Abandonado'],TABS=['Inicio','Biblioteca','Buscar','Diario','Perfil']
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -40,7 +42,7 @@ function render(){
 $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');$('#fab').hidden=false
 const head=`<small id="st">${statusText()}</small><h1>${tab==='Inicio'?'Tus historias':tab}</h1>`
 let h=''
-if(tab==='Inicio'){const r=works.filter(w=>w.rating!=null);h=`<p>${works.length} obras, ${works.filter(w=>w.status==='Terminado').length} terminadas, ${works.filter(w=>w.status==='En progreso').length} en progreso, ${works.filter(w=>w.status==='Pendiente').length} pendientes.${r.length?` Promedio: ${(r.reduce((s,w)=>s+w.rating,0)/r.length).toFixed(1)}.`:''}</p><div class="grid">${[...works].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,6).map(card).join('')}</div>`}
+if(tab==='Inicio')h=statsView()
 else if(tab==='Biblioteca')h=`<div class="filters"><input id="q" placeholder="Título, autor, género, año" value="${esc(q)}"><select id="ft"><option value="">Todos los tipos</option>${options(TYPES,ft)}</select><select id="fs"><option value="">Todos los estados</option><option value="fav" ${fs==='fav'?'selected':''}>Favoritos</option>${options(STATES,fs)}</select><select id="sort">${[['date','Más recientes'],['title','Por título'],['rating','Por calificación']].map(([v,n])=>`<option value="${v}" ${v===sort?'selected':''}>${n}</option>`).join('')}</select></div><div class="grid" id="list"></div>`
 else if(tab==='Perfil')h=`${account()}<p><button id="theme">Cambiar tema</button> <button id="export">Exportar copia</button></p><label>Importar copia<input type="file" id="import" accept=".json"></label>`
 else if(tab==='Diario')h=diaryView()
