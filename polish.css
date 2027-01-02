@@ -42,3 +42,14 @@ main>*{animation:entrar .3s ease-out}
 .spine{flex:0 0 34px;background:var(--c);border:0;border-radius:4px 4px 1px 1px;padding:6px 0;overflow:hidden;box-shadow:inset -4px 0 6px #0003,inset 3px 0 2px #fff6}
 .spine span{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;display:inline-block;font-size:.75rem;font-weight:600}
 .vase{width:34px;height:48px;margin-left:14px;background:#ecc2ca;border-radius:40% 40% 45% 45%}.vase.two{width:44px;height:30px;background:#b9d9cc;border-radius:6px 6px 22px 22px}
+.lead{font-size:1.7rem;margin:.2rem 0 1rem}.hero{border:1px solid var(--line);border-radius:22px;padding:1.2rem;margin-bottom:.8rem;background:linear-gradient(140deg,var(--panel) 45%,color-mix(in srgb,var(--accent) 30%,var(--panel)))}
+.hero p{font-size:1.35rem}.hero em{color:var(--accent);font-style:normal}
+.next,.ep{display:flex;align-items:center;gap:.5rem;background:var(--panel);border-radius:14px;overflow:hidden;margin-bottom:.6rem;padding-right:.6rem}
+.open{flex:1;min-width:0;display:flex;align-items:center;gap:.8rem;text-align:left;background:none;border:0}.next .open{padding:0}
+.next img{width:64px;height:96px;object-fit:cover;flex:none}.next span{display:flex;flex-direction:column}
+.ok{border-radius:50%;width:44px;height:44px;flex:none;padding:0}.ok.on,.seen{background:#b9d9cc;color:#1f3b30}
+.top{display:flex;gap:1rem;align-items:center}.top img{width:96px;border-radius:12px}
+.ficha{display:block}.ficha details{padding:.8rem;margin-bottom:.6rem}.ficha summary span{float:right}.ficha progress{width:100%}
+.still{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-top:.6rem}.pager{display:flex;justify-content:space-between;align-items:center}.center{text-align:center}.wide{width:100%}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:1rem}.cells.five{grid-template-columns:repeat(5,1fr)}
+.cells button{display:flex;flex-direction:column;align-items:center;padding:.6rem 0;font-size:1.6rem;min-width:0}.cells small{font-size:.65rem;color:inherit}.cells .sel{background:var(--accent);color:var(--bg)}
