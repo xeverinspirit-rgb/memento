@@ -69,4 +69,4 @@ document.onchange=async e=>{if(e.target.id!=='import')return;try{const data=JSON
 addEventListener('online',()=>{if(!$('form'))render()});addEventListener('offline',()=>{if(!$('form'))render()})
 document.documentElement.dataset.theme=localStorage.theme||'light'
 open().then(load).then(sync);navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js')
-</script><script src="room.js"></script><script src="home.js"></script></body></html>
+</script><script src="room.js"></script><script src="home.js"></script><script src="profile.js"></script></body></html>
